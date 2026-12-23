@@ -1,0 +1,389 @@
+﻿@module "Quickhacks"
+
+// Raccourcis : lance directement le programme d'un emplacement pendant que la liste des piratages est ouverte.
+// Au clavier, une touche de 1 à 0. À la manette, R1 maintenu et un bouton.
+
+// Dernière fois qu'une touche 1 ou 3 a été reçue comme chiffre, et état de R1.
+@addField(HUDManager)
+var m_quickhacksNumberTime : Float;
+
+@addField(HUDManager)
+var m_quickhacksHeld : Bool;
+
+@addField(HUDManager)
+var m_quickhacksUsedTime : Float;
+
+@addField(HUDManager)
+var m_quickhacksTabPending : Bool;
+
+class QuickhacksShortcuts
+{
+	public static function GetTime( game : GameInstance ) : Float
+	{
+		return EngineTime.ToFloat( GameInstance.GetEngineTime( game ) );
+	}
+
+	// Numéro du bouton dans les choix du réglage, ou 0 si l'action n'en est pas un.
+	public static function GetButton( action : CName ) : Int32
+	{
+		switch( action )
+		{
+			case 'UI_Apply':
+				return 1;
+			case 'ToggleCrouch':
+				return 2;
+			case 'UI_ApplyAndClose':
+				return 3;
+			case 'twintone_buy':
+				return 4;
+			case 'UI_MoveUp':
+				return 5;
+			case 'QH_MoveRight':
+				return 6;
+			case 'UI_MoveDown':
+				return 7;
+			case 'QH_MoveLeft':
+				return 8;
+			default:
+				return 0;
+		}
+	}
+
+	// Numéro de la touche dans les choix du réglage : 1 à 9, puis 10 pour la touche 0.
+	public static function GetKey( action : CName ) : Int32
+	{
+		switch( action )
+		{
+			case 'Keyboard_1':
+				return 1;
+			case 'Keyboard_2':
+				return 2;
+			case 'Keyboard_3':
+				return 3;
+			case 'Keyboard_4':
+				return 4;
+			case 'Keyboard_5':
+				return 5;
+			case 'Keyboard_6':
+				return 6;
+			case 'Keyboard_7':
+				return 7;
+			case 'Keyboard_8':
+				return 8;
+			case 'Keyboard_9':
+				return 9;
+			case 'Keyboard_0':
+				return 10;
+			default:
+				return 0;
+		}
+	}
+
+	// Emplacement réglé sur cette touche ou ce bouton, ou 0.
+	public static function FindSlot( game : GameInstance, prefix : String, choice : Int32 ) : Int32
+	{
+		var slot : Int32;
+		if( choice <= 0 )
+		{
+			return 0;
+		}
+		for( slot = 1; slot <= 8; slot += 1 )
+		{
+			if( RoundF( QuickhacksSettings.Get( game, prefix + IntToString( slot ) ) ) == choice )
+			{
+				return slot;
+			}
+		}
+		return 0;
+	}
+
+	public static function HasPadShortcut( game : GameInstance ) : Bool
+	{
+		var slot : Int32;
+		for( slot = 1; slot <= 8; slot += 1 )
+		{
+			if( QuickhacksSettings.Get( game, "quickhacks.pad" + IntToString( slot ) ) > 0.5 )
+			{
+				return true;
+			}
+		}
+		return false;
+	}
+
+	// Vrai pendant un raccourci à la manette : ses boutons ne doivent alors ni faire sauter, ni esquiver, ni s'accroupir.
+	public static function IsBlocking( player : GameObject ) : Bool
+	{
+		var hud : HUDManager;
+		if( !( player ) )
+		{
+			return false;
+		}
+		hud = player.GetHudManager();
+		if( !( hud ) )
+		{
+			return false;
+		}
+		if( hud.m_quickhacksHeld && hud.IsQuickHackPanelOpened() )
+		{
+			return true;
+		}
+		return hud.m_quickhacksUsedTime > 0.0 && ( QuickhacksShortcuts.GetTime( player.GetGame() ) - hud.m_quickhacksUsedTime ) < 0.40000001;
+	}
+}
+
+// Change de cible, sauf si la même touche vient d'arriver comme chiffre et sert de raccourci.
+class QuickhacksTargetCallback extends DelayCallback
+{
+	var m_player : weak< GameObject >;
+	var m_right : Bool;
+
+	public override function Call()
+	{
+		if( this.m_player )
+		{
+			this.m_player.GetHudManager().QuickhacksChangeTarget( this.m_right );
+		}
+	}
+}
+
+@addMethod(HUDManager)
+function QuickhacksChangeTarget( right : Bool )
+{
+	if( ( QuickhacksShortcuts.GetTime( this.GetPlayer().GetGame() ) - this.m_quickhacksNumberTime ) > 0.2 )
+	{
+		this.QuickhacksJumpToNextTarget( right );
+	}
+}
+
+@addField(HUDManager)
+var m_quickhacksDirect : Bool;
+
+@addMethod(HUDManager)
+function QuickhacksJumpToNextTarget( right : Bool )
+{
+	this.m_quickhacksDirect = true;
+	this.JumpToNextTarget( right );
+	this.m_quickhacksDirect = false;
+}
+
+@wrapMethod(HUDManager)
+function RegisterToInput()
+{
+	var player : GameObject;
+	RegisterToInput();
+	player = this.GetPlayer();
+	player.RegisterInputListener( this, 'Keyboard_1' );
+	player.RegisterInputListener( this, 'Keyboard_3' );
+}
+
+@wrapMethod(HUDManager)
+event OnAction( action : ListenerAction, consumer : ListenerActionConsumer )
+{
+	var actionName : CName;
+	actionName = ListenerAction.GetName( action );
+	if( ( actionName == 'Keyboard_1' || actionName == 'Keyboard_3' ) && ListenerAction.IsButtonJustPressed( action ) )
+	{
+		this.m_quickhacksNumberTime = QuickhacksShortcuts.GetTime( this.GetPlayer().GetGame() );
+	}
+	if( actionName == 'DescriptionChange' )
+	{
+		if( ListenerAction.IsButtonJustPressed( action ) )
+		{
+			this.m_quickhacksHeld = this.GetPlayer().PlayerLastUsedPad();
+		}
+		else if( ListenerAction.IsButtonJustReleased( action ) )
+		{
+			this.m_quickhacksHeld = false;
+			if( this.m_quickhacksTabPending )
+			{
+				this.SendScannerTabChangeEvent();
+			}
+		}
+	}
+	OnAction( action, consumer );
+}
+
+// R1 change d'onglet dès l'appui. Avec des raccourcis, attendre qu'il soit relâché sans avoir servi.
+@wrapMethod(HUDManager)
+function SendScannerTabChangeEvent()
+{
+	if( ( this.m_quickhacksHeld && this.IsQuickHackPanelOpened() ) && QuickhacksShortcuts.HasPadShortcut( this.GetPlayer().GetGame() ) )
+	{
+		this.m_quickhacksTabPending = true;
+		return;
+	}
+	this.m_quickhacksTabPending = false;
+	SendScannerTabChangeEvent();
+}
+
+@wrapMethod(HUDManager)
+function JumpToNextTarget( right : Bool )
+{
+	var callback : QuickhacksTargetCallback;
+	var game : GameInstance;
+	if( this.m_quickhacksDirect )
+	{
+		JumpToNextTarget( right );
+		return;
+	}
+	game = this.GetPlayer().GetGame();
+	if( this.m_quickhacksHeld && QuickhacksShortcuts.FindSlot( game, "quickhacks.pad", ( ( right ) ? ( 6 ) : ( 8 ) ) ) > 0 )
+	{
+		return;
+	}
+	if( this.GetPlayer().PlayerLastUsedKBM() && QuickhacksShortcuts.FindSlot( game, "quickhacks.key", ( ( right ) ? ( 3 ) : ( 1 ) ) ) > 0 )
+	{
+		callback = new QuickhacksTargetCallback;
+		callback.m_player = this.GetPlayer();
+		callback.m_right = right;
+		GameInstance.GetDelaySystem( callback.m_player.GetGame() ).DelayCallback( callback, 0.050000001, false );
+		return;
+	}
+	JumpToNextTarget( right );
+}
+
+// La liste ouverte écoute quelques actions ; elle les oublie toutes en se fermant.
+@wrapMethod(QuickhacksListGameController)
+function SetVisibility( value : Bool )
+{
+	var wasActive : Bool;
+	var hud : HUDManager;
+	wasActive = this.m_active;
+	SetVisibility( value );
+	if( ( !( this.m_active ) || wasActive ) || !( this.m_playerObject ) )
+	{
+		return;
+	}
+	hud = this.m_playerObject.GetHudManager();
+	hud.m_quickhacksHeld = false;
+	hud.m_quickhacksTabPending = false;
+	this.m_playerObject.RegisterInputListener( this, 'Keyboard_1' );
+	this.m_playerObject.RegisterInputListener( this, 'Keyboard_2' );
+	this.m_playerObject.RegisterInputListener( this, 'Keyboard_3' );
+	this.m_playerObject.RegisterInputListener( this, 'Keyboard_4' );
+	this.m_playerObject.RegisterInputListener( this, 'Keyboard_5' );
+	this.m_playerObject.RegisterInputListener( this, 'Keyboard_6' );
+	this.m_playerObject.RegisterInputListener( this, 'Keyboard_7' );
+	this.m_playerObject.RegisterInputListener( this, 'Keyboard_8' );
+	this.m_playerObject.RegisterInputListener( this, 'Keyboard_9' );
+	this.m_playerObject.RegisterInputListener( this, 'Keyboard_0' );
+	this.m_playerObject.RegisterInputListener( this, 'UI_Apply' );
+	this.m_playerObject.RegisterInputListener( this, 'ToggleCrouch' );
+	this.m_playerObject.RegisterInputListener( this, 'twintone_buy' );
+	this.m_playerObject.RegisterInputListener( this, 'QH_MoveLeft' );
+	this.m_playerObject.RegisterInputListener( this, 'QH_MoveRight' );
+}
+
+@wrapMethod(QuickhacksListGameController)
+event OnAction( action : ListenerAction, consumer : ListenerActionConsumer )
+{
+	var actionName : CName;
+	var slot : Int32;
+	var hud : HUDManager;
+	if( ( ListenerAction.IsButtonJustPressed( action ) && !( this.m_isUILocked ) ) && this.m_playerObject )
+	{
+		actionName = ListenerAction.GetName( action );
+		hud = this.m_playerObject.GetHudManager();
+		if( hud && !( hud.IsHackingMinigameActive() ) )
+		{
+			if( hud.m_quickhacksHeld )
+			{
+				slot = QuickhacksShortcuts.FindSlot( this.m_playerObject.GetGame(), "quickhacks.pad", QuickhacksShortcuts.GetButton( actionName ) );
+				if( slot > 0 )
+				{
+					hud.m_quickhacksUsedTime = QuickhacksShortcuts.GetTime( this.m_playerObject.GetGame() );
+					hud.m_quickhacksTabPending = false;
+				}
+			}
+			else
+			{
+				slot = QuickhacksShortcuts.FindSlot( this.m_playerObject.GetGame(), "quickhacks.key", QuickhacksShortcuts.GetKey( actionName ) );
+			}
+			if( slot > 0 )
+			{
+				ListenerActionConsumer.Consume( consumer );
+				this.QuickhacksLaunch( slot );
+			}
+		}
+	}
+	if( slot <= 0 )
+	{
+		OnAction( action, consumer );
+	}
+}
+
+// Sélectionne le programme de cet emplacement, puis le lance comme le jeu ; sans effet s'il n'est pas dans la liste.
+@addMethod(QuickhacksListGameController)
+function QuickhacksLaunch( slot : Int32 )
+{
+	var programs : array< TweakDBID >;
+	var i, found : Int32;
+	programs = QuickhacksOrder.GetPrograms( this.m_playerObject.GetGame() );
+	found = -1;
+	for( i = 0; i < this.m_data.Size(); i += 1 )
+	{
+		if( !( this.m_data[ i ].m_noQuickhackData ) && QuickhacksOrder.GetSlot( this.m_data[ i ], programs ) == slot )
+		{
+			if( !( this.m_data[ i ].m_isLocked ) )
+			{
+				found = i;
+				break;
+			}
+			if( found < 0 )
+			{
+				found = i;
+			}
+		}
+	}
+	if( found < 0 )
+	{
+		return;
+	}
+	this.m_listController.SetSelectedIndex( found, true );
+	if( this.m_selectedData != this.m_data[ found ] )
+	{
+		this.SelectData( this.m_data[ found ] );
+	}
+	this.ApplyQuickHack( true );
+}
+
+@wrapMethod(JumpDecisions)
+function EnterCondition( const stateContext : StateContext, const scriptInterface : StateGameScriptInterface ) : Bool
+{
+	if( QuickhacksShortcuts.IsBlocking( scriptInterface.executionOwner ) )
+	{
+		return false;
+	}
+	return EnterCondition( stateContext, scriptInterface );
+}
+
+@wrapMethod(DodgeDecisions)
+function EnterCondition( const stateContext : StateContext, const scriptInterface : StateGameScriptInterface ) : Bool
+{
+	if( QuickhacksShortcuts.IsBlocking( scriptInterface.executionOwner ) )
+	{
+		return false;
+	}
+	return EnterCondition( stateContext, scriptInterface );
+}
+
+@wrapMethod(CrouchDecisions)
+function EnterCondition( stateContext : StateContext, const scriptInterface : StateGameScriptInterface ) : Bool
+{
+	if( !( this.m_controllingDevice ) && QuickhacksShortcuts.IsBlocking( scriptInterface.executionOwner ) )
+	{
+		stateContext.SetConditionBoolParameter( 'CrouchToggled', false, true );
+		return false;
+	}
+	return EnterCondition( stateContext, scriptInterface );
+}
+
+@wrapMethod(CrouchDecisions)
+function ToStand( stateContext : StateContext, const scriptInterface : StateGameScriptInterface ) : Bool
+{
+	if( QuickhacksShortcuts.IsBlocking( scriptInterface.executionOwner ) )
+	{
+		return false;
+	}
+	return ToStand( stateContext, scriptInterface );
+}

@@ -4,8 +4,10 @@ Tri des piratages rapides et raccourcis à la manette dans Cyberpunk 2077.
 
 ## Propre à ce mod
 
-- Commencer par le tri. Les raccourcis viennent en dernier : c'est la partie la moins utile à la manette.
-- La liste vient de `RPGManager.GetPlayerQuickHackListWithQuality`, et le jeu la garde en mémoire : vérifier que l'ordre suit bien un changement de cyberdeck ou de programme.
+- L'ordre du jeu vient de `QuickhackModule.SortCommandPriority`, qui parcourt la liste à l'envers. Le mod réordonne son résultat selon `AttachmentSlots.CyberdeckProgram1` à `8` (8 emplacements au plus).
+- Pendant que la liste est ouverte, le jeu n'écoute que les actions du contexte `UI_QuickHackPanel` (`r6\config\inputContexts.xml`) : au clavier, ni 2 ni 4 à 0. Un script ne peut pas ajouter d'action à un contexte, et les touches brutes (`inkKeyInputEvent`) n'arrivent pas. Rester dans un autre contexte ferait aussi tirer, changer d'arme ou ramasser.
+- La touche 1 ou 3 envoie à la fois le chiffre et le changement de cible, sans ordre garanti : le changement de cible attend 0,05 s de savoir si le chiffre est arrivé.
+- À la manette, Croix et Rond font aussi sauter, esquiver et s'accroupir : ces actions sont bloquées pendant un raccourci.
 - Trier sans retirer, ajouter ni dupliquer un piratage.
 - Un raccourci ne doit masquer aucune commande existante du jeu, à la manette comme au clavier.
 

@@ -1,0 +1,146 @@
+﻿@module "Quickhacks"
+
+// Ordre des piratages rapides : celui des emplacements de la cyberconsole, au lieu de l'ordre inversé du jeu.
+class QuickhacksOrder
+{
+	public static function GetSlotID( slot : Int32 ) : TweakDBID
+	{
+		var none : TweakDBID;
+		switch( slot )
+		{
+			case 1:
+				return T"AttachmentSlots.CyberdeckProgram1";
+			case 2:
+				return T"AttachmentSlots.CyberdeckProgram2";
+			case 3:
+				return T"AttachmentSlots.CyberdeckProgram3";
+			case 4:
+				return T"AttachmentSlots.CyberdeckProgram4";
+			case 5:
+				return T"AttachmentSlots.CyberdeckProgram5";
+			case 6:
+				return T"AttachmentSlots.CyberdeckProgram6";
+			case 7:
+				return T"AttachmentSlots.CyberdeckProgram7";
+			case 8:
+				return T"AttachmentSlots.CyberdeckProgram8";
+			default:
+				return none;
+		}
+	}
+
+	// Programmes installés, un par emplacement de 1 à 8 ; vide pour un emplacement libre ou absent.
+	public static function GetPrograms( game : GameInstance ) : array< TweakDBID >
+	{
+		var programs : array< TweakDBID >;
+		var parts : array< SPartSlots >;
+		var player : GameObject;
+		var none : TweakDBID;
+		var slot, i : Int32;
+		for( slot = 1; slot <= 8; slot += 1 )
+		{
+			programs.PushBack( none );
+		}
+		player = GameInstance.GetPlayerSystem( game ).GetLocalPlayerMainGameObject();
+		if( !( player ) )
+		{
+			return programs;
+		}
+		parts = ItemModificationSystem.GetAllSlots( player, EquipmentSystem.GetData( player ).GetActiveItem( gamedataEquipmentArea.SystemReplacementCW ) );
+		for( i = 0; i < parts.Size(); i += 1 )
+		{
+			for( slot = 1; slot <= 8; slot += 1 )
+			{
+				if( parts[ i ].slotID == QuickhacksOrder.GetSlotID( slot ) )
+				{
+					programs[ slot - 1 ] = ItemID.GetTDBID( parts[ i ].installedPart );
+				}
+			}
+		}
+		return programs;
+	}
+
+	// Emplacement de 1 à 8 du programme d'où vient ce piratage, ou 0 s'il ne vient pas d'un programme.
+	public static function GetSlot( command : QuickhackData, programs : ref< array< TweakDBID > > ) : Int32
+	{
+		var program : TweakDBID;
+		var i : Int32;
+		program = ItemID.GetTDBID( command.m_itemID );
+		if( !( TDBID.IsValid( program ) ) )
+		{
+			return 0;
+		}
+		for( i = 0; i < programs.Size(); i += 1 )
+		{
+			if( programs[ i ] == program )
+			{
+				return i + 1;
+			}
+		}
+		return 0;
+	}
+
+	// Rang d'affichage : piratage du réseau, emplacements, autres piratages, puis ceux que la cible ne permet pas.
+	private static function GetRank( command : QuickhackData, programs : ref< array< TweakDBID > > ) : Int32
+	{
+		var action : TweakDBID;
+		var slot : Int32;
+		if( command.m_isLocked && !( command.m_actionMatchesTarget ) )
+		{
+			return 200;
+		}
+		action = ( ( BaseScriptableAction )( command.m_action ) ).GetObjectActionID();
+		if( ( action == T"QuickHack.RemoteBreach" || action == T"DeviceAction.RemoteBreach" ) || action == T"QuickHack.ICEBreakerHack" )
+		{
+			return 0;
+		}
+		slot = QuickhacksOrder.GetSlot( command, programs );
+		if( slot > 0 )
+		{
+			return slot;
+		}
+		return 100;
+	}
+
+	// Déplace seulement les piratages : la liste garde les mêmes éléments, et deux rangs égaux gardent leur ordre.
+	public static function Sort( commands : ref< array< QuickhackData > >, game : GameInstance )
+	{
+		var programs : array< TweakDBID >;
+		var ranks : array< Int32 >;
+		var command : QuickhackData;
+		var rank, i, j : Int32;
+		if( commands.Size() < 2 )
+		{
+			return;
+		}
+		programs = QuickhacksOrder.GetPrograms( game );
+		for( i = 0; i < commands.Size(); i += 1 )
+		{
+			ranks.PushBack( QuickhacksOrder.GetRank( commands[ i ], programs ) );
+		}
+		for( i = 1; i < commands.Size(); i += 1 )
+		{
+			command = commands[ i ];
+			rank = ranks[ i ];
+			j = i - 1;
+			while( j >= 0 && ranks[ j ] > rank )
+			{
+				commands[ j + 1 ] = commands[ j ];
+				ranks[ j + 1 ] = ranks[ j ];
+				j -= 1;
+			}
+			commands[ j + 1 ] = command;
+			ranks[ j + 1 ] = rank;
+		}
+	}
+}
+
+@wrapMethod(QuickhackModule)
+static function SortCommandPriority( commands : ref< array< QuickhackData > >, context : GameInstance )
+{
+	SortCommandPriority( commands, context );
+	if( QuickhacksSettings.Get( context, "quickhacks.order" ) < 0.5 )
+	{
+		QuickhacksOrder.Sort( commands, context );
+	}
+}

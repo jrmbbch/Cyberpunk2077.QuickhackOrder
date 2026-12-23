@@ -1,0 +1,187 @@
+﻿@module "Quickhacks"
+
+// Textes de Quickhacks, dans les 19 langues du jeu. « code » vient de GetLanguage.
+class QuickhacksText
+{
+	// Le jeu emploie aussi bien « ja » que « ru-ru » : ramène ces variantes au code attendu par les textes.
+	public static function GetLanguage( game : GameInstance ) : String
+	{
+		var option : ConfigVarListName;
+		var value : String;
+		option = ( ( ConfigVarListName )( GameInstance.GetSettingsSystem( game ).GetVar( '/language', 'OnScreen' ) ) );
+		if( !( option ) )
+		{
+			return "en";
+		}
+		value = NameToString( option.GetValue() );
+		if( value == "es-mx" || value == "zh-tw" )
+		{
+			return value;
+		}
+		value = StrLeft( value, 2 );
+		if( value == "es" ) { return "es-es"; }
+		if( value == "zh" ) { return "zh-cn"; }
+		if( value == "cz" ) { return "cs"; }
+		if( value == "uk" ) { return "ua"; }
+		if( value == "jp" ) { return "ja"; }
+		if( value == "kr" ) { return "ko"; }
+		return value;
+	}
+
+	// Terme du jeu, déjà traduit dans la langue choisie par le joueur ; l'anglais ne sert que de secours.
+	public static function GetGameText( key : CName, english : String ) : String
+	{
+		var text : String;
+		text = GetLocalizedTextByKey( key );
+		if( text == "" )
+		{
+			return english;
+		}
+		return text;
+	}
+
+	// Bouton à maintenir, nommé comme sur la manette de la plateforme.
+	private static function GetHeldButton() : String
+	{
+		if( StrBeginsWith( GetPlatformShortName(), "ps" ) ) { return "R1"; }
+		return "RB / R1";
+	}
+
+	// Boutons au choix, dans l'ordre de QuickhacksShortcuts.GetButton.
+	public static function GetPadChoices() : String
+	{
+		if( StrBeginsWith( GetPlatformShortName(), "ps" ) ) { return ";✕;○;□;△;↑;→;↓;←"; }
+		return ";A;B;X;Y;↑;→;↓;←";
+	}
+
+	// Met une valeur à la place du signe %.
+	private static function Fill( text : String, value : String ) : String
+	{
+		return ( StrBeforeFirst( text, "%" ) + value ) + StrAfterFirst( text, "%" );
+	}
+
+	public static function GetSlotLabel( code : String, slot : Int32 ) : String
+	{
+		return QuickhacksText.Fill( QuickhacksText.GetSlotText( code ), IntToString( slot ) );
+	}
+
+	public static function GetPadHelp( code : String ) : String
+	{
+		return QuickhacksText.Fill( QuickhacksText.GetPadText( code ), QuickhacksText.GetHeldButton() );
+	}
+
+	public static function GetOrderLabel( code : String ) : String
+	{
+		if( code == "fr" ) { return "Ordre"; }
+		if( code == "de" ) { return "Reihenfolge"; }
+		if( code == "es-es" ) { return "Orden"; }
+		if( code == "es-mx" ) { return "Orden"; }
+		if( code == "it" ) { return "Ordine"; }
+		if( code == "pt" ) { return "Ordem"; }
+		if( code == "pl" ) { return "Kolejność"; }
+		if( code == "ru" ) { return "Порядок"; }
+		if( code == "ua" ) { return "Порядок"; }
+		if( code == "cs" ) { return "Pořadí"; }
+		if( code == "hu" ) { return "Sorrend"; }
+		if( code == "tr" ) { return "Sıralama"; }
+		if( code == "ar" ) { return "الترتيب"; }
+		if( code == "ja" ) { return "並び順"; }
+		if( code == "ko" ) { return "정렬 순서"; }
+		if( code == "zh-cn" ) { return "排列顺序"; }
+		if( code == "zh-tw" ) { return "排列順序"; }
+		if( code == "th" ) { return "ลำดับ"; }
+		return "Order";
+	}
+
+	public static function GetOrderHelp( code : String ) : String
+	{
+		if( code == "fr" ) { return "Ordre des piratages rapides pendant le scan : emplacements de la cyberconsole, ou ordre du jeu."; }
+		if( code == "de" ) { return "Reihenfolge der Quickhacks beim Scannen: Slots des Cyberdecks oder Reihenfolge des Spiels."; }
+		if( code == "es-es" ) { return "Orden de los hackeos rápidos al escanear: espacios del ciberterminal u orden del juego."; }
+		if( code == "es-mx" ) { return "Orden de los hackeos rápidos al escanear: espacios del ciberterminal u orden del juego."; }
+		if( code == "it" ) { return "Ordine degli hacking rapidi durante la scansione: slot del cyberdeck o ordine del gioco."; }
+		if( code == "pt" ) { return "Ordem dos hacks rápidos ao escanear: espaços do ciberdeque ou ordem do jogo."; }
+		if( code == "pl" ) { return "Kolejność hacków podczas skanowania: miejsca w cyberdecku albo kolejność z gry."; }
+		if( code == "ru" ) { return "Порядок скриптов при сканировании: ячейки кибердеки или порядок игры."; }
+		if( code == "ua" ) { return "Порядок швидкозламів під час сканування: комірки кібердеки або порядок гри."; }
+		if( code == "cs" ) { return "Pořadí rychlých hacků při skenování: pozice v kyberpanelu, nebo pořadí ze hry."; }
+		if( code == "hu" ) { return "A gyorshekkelések sorrendje szkenneléskor: a kiberdekk helyei vagy a játék sorrendje."; }
+		if( code == "tr" ) { return "Tarama sırasında hızlı hacklerin sırası: sibersayar yuvaları veya oyunun kendi sırası."; }
+		if( code == "ar" ) { return "ترتيب عمليات الاختراق السريع أثناء المسح: خانات المنصة الإلكترونية أو ترتيب اللعبة."; }
+		if( code == "ja" ) { return "スキャン中のクイックハックの並び順。サイバーデッキのスロット順、またはゲーム本来の順番。"; }
+		if( code == "ko" ) { return "스캔 중 퀵핵 순서: 사이버덱 슬롯 순서 또는 게임 기본 순서."; }
+		if( code == "zh-cn" ) { return "扫描时快速破解的顺序：网络接入仓栏位顺序，或游戏原有顺序。"; }
+		if( code == "zh-tw" ) { return "掃描時速駭的順序：腦機面板空間順序，或遊戲原有順序。"; }
+		if( code == "th" ) { return "ลำดับแฮคฉับไวขณะสแกน: ตามช่องของไซเบอร์เด็คหรือตามลำดับของเกม"; }
+		return "Order of the quickhacks while scanning: cyberdeck slots, or the game's own order.";
+	}
+
+	public static function GetSlotText( code : String ) : String
+	{
+		if( code == "fr" ) { return "Emplacement %"; }
+		if( code == "de" ) { return "Slot %"; }
+		if( code == "es-es" ) { return "Espacio %"; }
+		if( code == "es-mx" ) { return "Espacio %"; }
+		if( code == "it" ) { return "Slot %"; }
+		if( code == "pt" ) { return "Espaço %"; }
+		if( code == "pl" ) { return "Miejsce %"; }
+		if( code == "ru" ) { return "Ячейка %"; }
+		if( code == "ua" ) { return "Комірка %"; }
+		if( code == "cs" ) { return "Pozice %"; }
+		if( code == "hu" ) { return "%. hely"; }
+		if( code == "tr" ) { return "Yuva %"; }
+		if( code == "ar" ) { return "الخانة %"; }
+		if( code == "ja" ) { return "スロット%"; }
+		if( code == "ko" ) { return "슬롯 %"; }
+		if( code == "zh-cn" ) { return "栏位 %"; }
+		if( code == "zh-tw" ) { return "空間 %"; }
+		if( code == "th" ) { return "ช่อง %"; }
+		return "Slot %";
+	}
+
+	public static function GetKeyHelp( code : String ) : String
+	{
+		if( code == "fr" ) { return "Touche qui lance ce programme pendant le scan. Sur PC, certaines touches demandent de modifier un fichier du jeu : voir la page du mod."; }
+		if( code == "de" ) { return "Taste, die dieses Programm beim Scannen startet. Manche Tasten erfordern auf dem PC eine geänderte Spieldatei: siehe Mod-Seite."; }
+		if( code == "es-es" ) { return "Tecla que lanza este programa al escanear. En PC, algunas teclas exigen modificar un archivo del juego: consulta la página del mod."; }
+		if( code == "es-mx" ) { return "Tecla que lanza este programa al escanear. En PC, algunas teclas exigen modificar un archivo del juego: consulta la página del mod."; }
+		if( code == "it" ) { return "Tasto che avvia questo programma durante la scansione. Su PC alcuni tasti richiedono di modificare un file del gioco: vedi la pagina della mod."; }
+		if( code == "pt" ) { return "Tecla que inicia este programa ao escanear. No PC, algumas teclas exigem alterar um arquivo do jogo: veja a página do mod."; }
+		if( code == "pl" ) { return "Klawisz uruchamiający ten program podczas skanowania. Na PC niektóre klawisze wymagają zmiany pliku gry: zobacz stronę moda."; }
+		if( code == "ru" ) { return "Клавиша запуска этой программы при сканировании. На ПК для некоторых клавиш нужно изменить файл игры: см. страницу мода."; }
+		if( code == "ua" ) { return "Клавіша запуску цієї програми під час сканування. На ПК для деяких клавіш треба змінити файл гри: див. сторінку мода."; }
+		if( code == "cs" ) { return "Klávesa, která při skenování spustí tento program. Na PC některé klávesy vyžadují úpravu souboru hry: viz stránku modu."; }
+		if( code == "hu" ) { return "A programot szkennelés közben indító billentyű. PC-n egyes billentyűkhöz módosítani kell egy játékfájlt: lásd a mod oldalát."; }
+		if( code == "tr" ) { return "Tarama sırasında bu programı başlatan tuş. PC'de bazı tuşlar için bir oyun dosyasını değiştirmek gerekir: mod sayfasına bakın."; }
+		if( code == "ar" ) { return "المفتاح الذي يشغّل هذا البرنامج أثناء المسح. بعض المفاتيح على الحاسوب تتطلب تعديل ملف للعبة: راجع صفحة المود."; }
+		if( code == "ja" ) { return "スキャン中にこのプログラムを起動するキー。PCでは一部のキーにゲームファイルの変更が必要です。MODのページをご覧ください。"; }
+		if( code == "ko" ) { return "스캔 중 이 프로그램을 실행하는 키. PC에서 일부 키는 게임 파일을 수정해야 합니다. 모드 페이지를 참고하세요."; }
+		if( code == "zh-cn" ) { return "扫描时启动此程序的按键。在 PC 上，部分按键需要修改游戏文件：请参阅模组页面。"; }
+		if( code == "zh-tw" ) { return "掃描時啟動此程式的按鍵。在 PC 上，部分按鍵需要修改遊戲檔案：請參閱模組頁面。"; }
+		if( code == "th" ) { return "ปุ่มที่ใช้เรียกโปรแกรมนี้ขณะสแกน บน PC บางปุ่มต้องแก้ไขไฟล์เกม ดูที่หน้าม็อด"; }
+		return "Key that starts this program while scanning. Some keys need a change to a game file on PC: see the mod page.";
+	}
+
+	public static function GetPadText( code : String ) : String
+	{
+		if( code == "fr" ) { return "Pendant le scan, maintenez % et appuyez sur ce bouton pour lancer ce programme."; }
+		if( code == "de" ) { return "Beim Scannen % halten und diese Taste drücken, um das Programm zu starten."; }
+		if( code == "es-es" ) { return "Al escanear, mantén % y pulsa este botón para lanzar este programa."; }
+		if( code == "es-mx" ) { return "Al escanear, mantén % y presiona este botón para lanzar este programa."; }
+		if( code == "it" ) { return "Durante la scansione, tieni premuto % e premi questo pulsante per avviare il programma."; }
+		if( code == "pt" ) { return "Ao escanear, segure % e pressione este botão para iniciar este programa."; }
+		if( code == "pl" ) { return "Podczas skanowania przytrzymaj % i naciśnij ten przycisk, aby uruchomić program."; }
+		if( code == "ru" ) { return "При сканировании удерживайте % и нажмите эту кнопку, чтобы запустить программу."; }
+		if( code == "ua" ) { return "Під час сканування утримуйте % і натисніть цю кнопку, щоб запустити програму."; }
+		if( code == "cs" ) { return "Při skenování podržte % a stisknutím tohoto tlačítka spusťte program."; }
+		if( code == "hu" ) { return "Szkennelés közben tartsd lenyomva: %, és nyomd meg ezt a gombot a program indításához."; }
+		if( code == "tr" ) { return "Tarama sırasında % tuşunu basılı tutup bu düğmeye basarak programı başlatın."; }
+		if( code == "ar" ) { return "أثناء المسح، اضغط مطولًا على % ثم اضغط هذا الزر لتشغيل البرنامج."; }
+		if( code == "ja" ) { return "スキャン中に%を押しながらこのボタンを押すと、このプログラムを起動します。"; }
+		if( code == "ko" ) { return "스캔 중 %을(를) 누른 채 이 버튼을 누르면 프로그램이 실행됩니다."; }
+		if( code == "zh-cn" ) { return "扫描时按住 % 并按下此按钮即可启动此程序。"; }
+		if( code == "zh-tw" ) { return "掃描時按住 % 並按下此按鈕即可啟動此程式。"; }
+		if( code == "th" ) { return "ขณะสแกน กด % ค้างไว้แล้วกดปุ่มนี้เพื่อเรียกโปรแกรม"; }
+		return "While scanning, hold % and press this button to start this program.";
+	}
+}
