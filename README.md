@@ -1,4 +1,4 @@
-﻿# Quickhacks
+﻿# Quickhack Order
 
 Affiche les piratages rapides de Cyberpunk 2077 dans l'ordre des emplacements de la cyberconsole, au lieu de l'ordre inversé du jeu.
 

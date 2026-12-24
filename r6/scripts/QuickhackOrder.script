@@ -1,7 +1,7 @@
-﻿@module "Quickhacks"
+﻿@module "QuickhackOrder"
 
 // Ordre des piratages rapides : celui des emplacements de la cyberconsole, au lieu de l'ordre inversé du jeu.
-class QuickhacksOrder
+class QuickhackOrder
 {
 	public static function GetSlotID( slot : Int32 ) : TweakDBID
 	{
@@ -51,7 +51,7 @@ class QuickhacksOrder
 		{
 			for( slot = 1; slot <= 8; slot += 1 )
 			{
-				if( parts[ i ].slotID == QuickhacksOrder.GetSlotID( slot ) )
+				if( parts[ i ].slotID == QuickhackOrder.GetSlotID( slot ) )
 				{
 					programs[ slot - 1 ] = ItemID.GetTDBID( parts[ i ].installedPart );
 				}
@@ -94,7 +94,7 @@ class QuickhacksOrder
 		{
 			return 0;
 		}
-		slot = QuickhacksOrder.GetSlot( command, programs );
+		slot = QuickhackOrder.GetSlot( command, programs );
 		if( slot > 0 )
 		{
 			return slot;
@@ -113,10 +113,10 @@ class QuickhacksOrder
 		{
 			return;
 		}
-		programs = QuickhacksOrder.GetPrograms( game );
+		programs = QuickhackOrder.GetPrograms( game );
 		for( i = 0; i < commands.Size(); i += 1 )
 		{
-			ranks.PushBack( QuickhacksOrder.GetRank( commands[ i ], programs ) );
+			ranks.PushBack( QuickhackOrder.GetRank( commands[ i ], programs ) );
 		}
 		for( i = 1; i < commands.Size(); i += 1 )
 		{
@@ -139,5 +139,5 @@ class QuickhacksOrder
 static function SortCommandPriority( commands : ref< array< QuickhackData > >, context : GameInstance )
 {
 	SortCommandPriority( commands, context );
-	QuickhacksOrder.Sort( commands, context );
+	QuickhackOrder.Sort( commands, context );
 }

@@ -1,4 +1,4 @@
-﻿# Consignes : Quickhacks
+﻿# Consignes : Quickhack Order
 
 Tri des piratages rapides dans Cyberpunk 2077.
 
