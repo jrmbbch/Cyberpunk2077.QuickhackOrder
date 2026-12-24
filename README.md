@@ -1,5 +1,7 @@
 ﻿# Quickhack Order
 
+![Aperçu de Quickhack Order](modio/image.png)
+
 Affiche les piratages rapides de Cyberpunk 2077 dans l'ordre des emplacements de la cyberconsole, au lieu de l'ordre inversé du jeu.
 
 > Version 1.0 disponible sur [GitHub](https://github.com/jrmbbch/Cyberpunk2077.QuickhackOrder/releases). Le mod n'est pas encore publié sur mod.io.
