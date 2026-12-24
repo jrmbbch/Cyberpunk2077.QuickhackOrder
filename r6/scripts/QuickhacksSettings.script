@@ -93,8 +93,11 @@ class QuickhacksSettings
 		text = "mod|quickhacks|Quickhacks|0.1|JRM|-\n";
 		text = text + ( ( "header|" + QuickhacksText.GetGameText( 'UI-Filters-Hacks', "Quickhacks" ) ) + "\n" );
 		text = text + QuickhacksSettings.GetChoice( "quickhacks.order", QuickhacksText.GetOrderLabel( code ), QuickhacksText.GetOrderHelp( code ), ( QuickhacksText.GetGameText( 'Story-base-journal-codex-tutorials-Cyberdeck_title', "Cyberdeck" ) + ";" ) + QuickhacksText.GetGameText( 'UI-Sorting-Default', "Default" ), "-" );
-		text = text + ( ( "header|" + QuickhacksText.GetGameText( 'UI-Settings-KeyBindings', "Key Bindings" ) ) + "\n" );
-		for( slot = 1; slot <= 8; slot += 1 )
+		if( QuickhacksSettings.HasKeyboard( game ) )
+		{
+			text = text + ( ( "header|" + QuickhacksText.GetGameText( 'UI-Settings-KeyBindings', "Key Bindings" ) ) + "\n" );
+		}
+		for( slot = 1; slot <= 8 && QuickhacksSettings.HasKeyboard( game ); slot += 1 )
 		{
 			text = text + QuickhacksSettings.GetChoice( "quickhacks.key" + IntToString( slot ), QuickhacksText.GetSlotLabel( code, slot ), QuickhacksText.GetKeyHelp( code ), off + ";1;2;3;4;5;6;7;8;9;0", "-;IK_1;IK_2;IK_3;IK_4;IK_5;IK_6;IK_7;IK_8;IK_9;IK_0" );
 		}
@@ -104,6 +107,26 @@ class QuickhacksSettings
 			text = text + QuickhacksSettings.GetChoice( "quickhacks.pad" + IntToString( slot ), QuickhacksText.GetSlotLabel( code, slot ), QuickhacksText.GetPadHelp( code ), off + QuickhacksText.GetPadChoices(), "-;IK_Pad_A_CROSS;IK_Pad_B_CIRCLE;IK_Pad_X_SQUARE;IK_Pad_Y_TRIANGLE;IK_Pad_DigitUp;IK_Pad_DigitRight;IK_Pad_DigitDown;IK_Pad_DigitLeft" );
 		}
 		return text;
+	}
+
+	// Les raccourcis clavier demandent de modifier un fichier du jeu : ils n'ont pas de sens sur console, même avec un
+	// clavier. Ailleurs, ils suivent la règle du jeu, qui cache ses propres raccourcis quand aucun clavier n'est branché.
+	private static function HasKeyboard( game : GameInstance ) : Bool
+	{
+		var platform : String;
+		var player : GameObject;
+		var hud : HUDManager;
+		platform = GetPlatformShortName();
+		if( ( StrBeginsWith( platform, "ps" ) || StrBeginsWith( platform, "xseries" ) ) || platform == "emporium" )
+		{
+			return false;
+		}
+		player = GetPlayer( game );
+		if( player )
+		{
+			hud = player.GetHudManager();
+		}
+		return !( hud ) || !( hud.m_quickhacksNoKeyboard );
 	}
 
 	// « keys » nomme la touche de chaque choix : Settings Hub en affiche l'icône, les autres menus ignorent ce champ.
@@ -166,14 +189,24 @@ class QuickhacksSettings
 	}
 }
 
+// Relevé à l'ouverture du menu pause : seul un contrôleur d'interface sait si un clavier est branché.
+@addField(HUDManager)
+var m_quickhacksNoKeyboard : Bool;
+
 // Le menu pause précède toujours l'ouverture d'un menu de réglages : rejoindre la chaîne ici suffit.
 @wrapMethod(PauseMenuGameController)
 function PopulateMenuItemList()
 {
 	var owner : GameObject;
+	var hud : HUDManager;
 	owner = ( ( GameObject )( this.GetPlayerControlledObject() ) );
 	if( owner )
 	{
+		hud = owner.GetHudManager();
+		if( hud )
+		{
+			hud.m_quickhacksNoKeyboard = !( this.IsKeyboardConnected() );
+		}
 		QuickhacksSettings.Join( owner.GetGame() );
 	}
 	PopulateMenuItemList();

@@ -36,6 +36,8 @@ Pendant le choix d'un piratage, le jeu n'écoute que les touches 1 et 3, qui cha
 
 Le relancer après une mise à jour du jeu. Une fois les touches actives, 1 et 3 lancent leur programme au lieu de changer de cible ; les désactiver dans les réglages rétablit le changement de cible. Sans cette ligne, 1 et 3 gardent leur rôle d'origine et les raccourcis du clavier restent sans effet.
 
+Les raccourcis du clavier n'apparaissent pas dans les réglages sur console, où ce fichier ne peut pas être modifié, ni sur PC quand aucun clavier n'est branché.
+
 ## Effet sur les sauvegardes
 
 Les réglages modifiés sont enregistrés avec la partie, sous des noms commençant par `quickhacks_`. Le mod peut être retiré à tout moment.
