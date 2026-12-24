@@ -1,0 +1,4 @@
+﻿Nom : Quickhack Order
+Résumé : Shows your quickhacks in the same order as your cyberdeck slots.
+Version : 1.0
+Visibilité : privée
