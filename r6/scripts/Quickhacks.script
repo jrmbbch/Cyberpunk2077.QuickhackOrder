@@ -139,8 +139,5 @@ class QuickhacksOrder
 static function SortCommandPriority( commands : ref< array< QuickhackData > >, context : GameInstance )
 {
 	SortCommandPriority( commands, context );
-	if( QuickhacksSettings.Get( context, "quickhacks.order" ) < 0.5 )
-	{
-		QuickhacksOrder.Sort( commands, context );
-	}
+	QuickhacksOrder.Sort( commands, context );
 }

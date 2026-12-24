@@ -1,30 +1,18 @@
 ﻿# Consignes : Quickhacks
 
-Tri des piratages rapides et raccourcis à la manette dans Cyberpunk 2077.
+Tri des piratages rapides dans Cyberpunk 2077.
 
 ## Propre à ce mod
 
 - L'ordre du jeu vient de `QuickhackModule.SortCommandPriority`, qui parcourt la liste à l'envers. Le mod réordonne son résultat selon `AttachmentSlots.CyberdeckProgram1` à `8` (8 emplacements au plus).
-- Pendant que la liste est ouverte, le jeu n'écoute que les actions du contexte `UI_QuickHackPanel` (`r6\config\inputContexts.xml`) : au clavier, ni 2 ni 4 à 0. Un script ne peut pas ajouter d'action à un contexte, et les touches brutes (`inkKeyInputEvent`) n'arrivent pas. Autres voies essayées sans succès : l'écoute des paramètres (`ListenForInput`, accrochée par `AttachController`) bloque toutes les commandes tant qu'elle dure ; un autre état du joueur avec `forceInputContext` à `UI_Keyboard_Numbers` est remplacé par le contexte de la liste ; la liste ne reçoit aucun évènement d'interface (`RegisterToGlobalInputCallback`). Rester dans un autre contexte ferait aussi tirer, changer d'arme ou ramasser.
-- La touche 1 ou 3 envoie à la fois le chiffre et le changement de cible, sans ordre garanti : le changement de cible attend 0,05 s de savoir si le chiffre est arrivé.
-- À la manette, Croix et Rond font aussi sauter, esquiver et s'accroupir : ces actions sont bloquées pendant un raccourci.
-- Les choix de touche envoient aussi le nom de touche du jeu (dernier champ du réglage) : Settings Hub en affiche l'icône. L'ordre des choix, des noms et de `GetKey` ou `GetButton` doit rester le même.
 - Trier sans retirer, ajouter ni dupliquer un piratage.
-- Un raccourci ne doit masquer aucune commande existante du jeu, à la manette comme au clavier.
+- Aucun réglage : installer le mod, c'est vouloir cet ordre.
+- Aucun raccourci ni changement de commande : à la manette, tous les boutons ont déjà un rôle pendant la liste ; au clavier, il faut modifier un fichier du jeu, ce qu'une installation par mod.io ne permet pas.
 
 ## Langues
 
-- Tout texte montré au joueur est traduit dans toutes les langues de texte du jeu, et la langue suit automatiquement celle du jeu, sans réglage dans le mod.
-- Langues à fournir (19) : anglais, français, allemand, espagnol d'Espagne, espagnol d'Amérique latine, italien, portugais du Brésil, polonais, russe, ukrainien, tchèque, hongrois, turc, arabe, japonais, coréen, chinois simplifié, chinois traditionnel, thaï. Si une mise à jour du jeu en ajoute une, l'ajouter.
-- Langue active : `ConfigVarListName` lu par `GameInstance.GetSettingsSystem( game ).GetVar( '/language', 'OnScreen' )`. Les codes ne sont pas homogènes dans les scripts du jeu (`ja`, `ko`, mais `ru-ru`, `ar-ar`) : relever les valeurs en jeu au lieu de les deviner.
-- Langue inconnue ou texte manquant : afficher l'anglais, jamais une clé ni un texte vide.
-- Quand le jeu possède déjà le terme (rareté, type d'objet, bouton…), ne pas le traduire : l'afficher par `GetLocalizedTextByKey`, avec l'anglais en secours (filtres d'inventaire : clés `UI-Filters-…`). Dans une phrase, employer le mot exact du jeu dans chaque langue, relevé dans les fichiers `lang_<langue>_text.archive` du jeu. Ne pas recopier ces fichiers dans le dépôt.
-- Réunir les textes dans `r6/scripts/<Mod>Textes.script`, séparé de la logique : une fonction par texte, une ligne `if( code == "fr" ) { return "…"; }` par langue, puis le texte anglais en dernier `return`. Un texte ajouté ou modifié l'est dans les 19 langues dans le même commit.
-- Avant chaque commit et chaque version, `tools/Verifier-Langues.ps1` doit réussir : il refuse une langue absente, un texte vide ou un séparateur interdit. GitHub le relance à chaque envoi. Ne publier aucune version tant qu'il échoue.
-- Les traductions ne sont pas relues par des joueurs natifs : employer des formulations courtes et simples, et corriger celles qui sont signalées.
-- Écrire des phrases complètes avec un emplacement pour la valeur, sans assembler des morceaux : l'ordre des mots change selon la langue. Vérifier la longueur (allemand, russe) et l'affichage de l'arabe, du thaï et des langues d'Asie de l'Est.
-- Ne pas employer `|`, `;` ni de saut de ligne dans un texte de réglage : ce sont les séparateurs du format d'échange.
-- Page mod.io : en anglais et en français.
+- Le mod n'affiche aucun texte. S'il en faut un, le traduire dans les 19 langues du jeu et reprendre d'un autre mod `Verifier-Langues.ps1` et son contrôle GitHub.
+- Page mod.io : dans toutes les langues du jeu que mod.io accepte.
 
 ## Plateformes
 
@@ -32,15 +20,6 @@ Tri des piratages rapides et raccourcis à la manette dans Cyberpunk 2077.
 - Uniquement des scripts REDmod (`.script`). Aucune dépendance à RED4ext, redscript, Cyber Engine Tweaks, TweakXL, ArchiveXL ou Codeware : ces outils n'existent pas sur console.
 - Toute fonction doit être utilisable entièrement à la manette.
 - Essais faits sur PC, PlayStation 5 et Switch 2. Xbox et Mac sont publiés sans essai : le préciser sur la page du mod.
-
-## Réglages
-
-- Un mod réglable suit le format d'échange `EASYMS1` d'[EasyModSettings](https://github.com/Avi6481/EasyModSettings) : il apparaît ainsi dans Settings Hub comme dans EasyModSettings.
-- Les mods sont compilés séparément et ne peuvent pas s'appeler directement ; ne pas chercher à compiler l'un contre l'autre.
-- Sans menu de réglages installé, le mod fonctionne avec ses valeurs par défaut.
-- N'écrire la valeur par défaut d'un réglage qu'à un seul endroit : sa ligne dans la description envoyée au menu. Vérifier en jeu qu'un réglage jamais touché l'affiche bien.
-- Les valeurs sont des faits du jeu (`QuestsSystem`), enregistrés avec la partie. Leur nom commence par celui du mod, et 0 signifie « jamais réglé ».
-- Ne jamais renommer un réglage publié ni changer le sens de ses valeurs : les parties existantes les contiennent.
 
 ## Compilation et pièges
 
