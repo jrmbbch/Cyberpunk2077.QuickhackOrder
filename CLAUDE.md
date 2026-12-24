@@ -8,6 +8,7 @@ Tri des piratages rapides et raccourcis à la manette dans Cyberpunk 2077.
 - Pendant que la liste est ouverte, le jeu n'écoute que les actions du contexte `UI_QuickHackPanel` (`r6\config\inputContexts.xml`) : au clavier, ni 2 ni 4 à 0. Un script ne peut pas ajouter d'action à un contexte, et les touches brutes (`inkKeyInputEvent`) n'arrivent pas. Rester dans un autre contexte ferait aussi tirer, changer d'arme ou ramasser.
 - La touche 1 ou 3 envoie à la fois le chiffre et le changement de cible, sans ordre garanti : le changement de cible attend 0,05 s de savoir si le chiffre est arrivé.
 - À la manette, Croix et Rond font aussi sauter, esquiver et s'accroupir : ces actions sont bloquées pendant un raccourci.
+- Les choix de touche envoient aussi le nom de touche du jeu (dernier champ du réglage) : Settings Hub en affiche l'icône. L'ordre des choix, des noms et de `GetKey` ou `GetButton` doit rester le même.
 - Trier sans retirer, ajouter ni dupliquer un piratage.
 - Un raccourci ne doit masquer aucune commande existante du jeu, à la manette comme au clavier.
 

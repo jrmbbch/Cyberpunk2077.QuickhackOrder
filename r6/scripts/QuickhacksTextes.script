@@ -44,6 +44,7 @@ class QuickhacksText
 	private static function GetHeldButton() : String
 	{
 		if( StrBeginsWith( GetPlatformShortName(), "ps" ) ) { return "R1"; }
+		if( GetPlatformShortName() == "emporium" ) { return "R"; }
 		return "RB / R1";
 	}
 
@@ -141,25 +142,25 @@ class QuickhacksText
 
 	public static function GetKeyHelp( code : String ) : String
 	{
-		if( code == "fr" ) { return "Touche qui lance ce programme pendant le scan. Sur PC, certaines touches demandent de modifier un fichier du jeu : voir la page du mod."; }
-		if( code == "de" ) { return "Taste, die dieses Programm beim Scannen startet. Manche Tasten erfordern auf dem PC eine geänderte Spieldatei: siehe Mod-Seite."; }
-		if( code == "es-es" ) { return "Tecla que lanza este programa al escanear. En PC, algunas teclas exigen modificar un archivo del juego: consulta la página del mod."; }
-		if( code == "es-mx" ) { return "Tecla que lanza este programa al escanear. En PC, algunas teclas exigen modificar un archivo del juego: consulta la página del mod."; }
-		if( code == "it" ) { return "Tasto che avvia questo programma durante la scansione. Su PC alcuni tasti richiedono di modificare un file del gioco: vedi la pagina della mod."; }
-		if( code == "pt" ) { return "Tecla que inicia este programa ao escanear. No PC, algumas teclas exigem alterar um arquivo do jogo: veja a página do mod."; }
-		if( code == "pl" ) { return "Klawisz uruchamiający ten program podczas skanowania. Na PC niektóre klawisze wymagają zmiany pliku gry: zobacz stronę moda."; }
-		if( code == "ru" ) { return "Клавиша запуска этой программы при сканировании. На ПК для некоторых клавиш нужно изменить файл игры: см. страницу мода."; }
-		if( code == "ua" ) { return "Клавіша запуску цієї програми під час сканування. На ПК для деяких клавіш треба змінити файл гри: див. сторінку мода."; }
-		if( code == "cs" ) { return "Klávesa, která při skenování spustí tento program. Na PC některé klávesy vyžadují úpravu souboru hry: viz stránku modu."; }
-		if( code == "hu" ) { return "A programot szkennelés közben indító billentyű. PC-n egyes billentyűkhöz módosítani kell egy játékfájlt: lásd a mod oldalát."; }
-		if( code == "tr" ) { return "Tarama sırasında bu programı başlatan tuş. PC'de bazı tuşlar için bir oyun dosyasını değiştirmek gerekir: mod sayfasına bakın."; }
-		if( code == "ar" ) { return "المفتاح الذي يشغّل هذا البرنامج أثناء المسح. بعض المفاتيح على الحاسوب تتطلب تعديل ملف للعبة: راجع صفحة المود."; }
-		if( code == "ja" ) { return "スキャン中にこのプログラムを起動するキー。PCでは一部のキーにゲームファイルの変更が必要です。MODのページをご覧ください。"; }
-		if( code == "ko" ) { return "스캔 중 이 프로그램을 실행하는 키. PC에서 일부 키는 게임 파일을 수정해야 합니다. 모드 페이지를 참고하세요."; }
-		if( code == "zh-cn" ) { return "扫描时启动此程序的按键。在 PC 上，部分按键需要修改游戏文件：请参阅模组页面。"; }
-		if( code == "zh-tw" ) { return "掃描時啟動此程式的按鍵。在 PC 上，部分按鍵需要修改遊戲檔案：請參閱模組頁面。"; }
-		if( code == "th" ) { return "ปุ่มที่ใช้เรียกโปรแกรมนี้ขณะสแกน บน PC บางปุ่มต้องแก้ไขไฟล์เกม ดูที่หน้าม็อด"; }
-		return "Key that starts this program while scanning. Some keys need a change to a game file on PC: see the mod page.";
+		if( code == "fr" ) { return "Touche (1 à 0) qui lance ce programme pendant le scan. Sur PC, certaines touches demandent de modifier un fichier du jeu : voir la page du mod."; }
+		if( code == "de" ) { return "Taste (1 bis 0), die dieses Programm beim Scannen startet. Manche Tasten erfordern auf dem PC eine geänderte Spieldatei: siehe Mod-Seite."; }
+		if( code == "es-es" ) { return "Tecla (1 a 0) que lanza este programa al escanear. En PC, algunas teclas exigen modificar un archivo del juego: consulta la página del mod."; }
+		if( code == "es-mx" ) { return "Tecla (1 a 0) que lanza este programa al escanear. En PC, algunas teclas exigen modificar un archivo del juego: consulta la página del mod."; }
+		if( code == "it" ) { return "Tasto (da 1 a 0) che avvia questo programma durante la scansione. Su PC alcuni tasti richiedono di modificare un file del gioco: vedi la pagina della mod."; }
+		if( code == "pt" ) { return "Tecla (1 a 0) que inicia este programa ao escanear. No PC, algumas teclas exigem alterar um arquivo do jogo: veja a página do mod."; }
+		if( code == "pl" ) { return "Klawisz (od 1 do 0) uruchamiający ten program podczas skanowania. Na PC niektóre klawisze wymagają zmiany pliku gry: zobacz stronę moda."; }
+		if( code == "ru" ) { return "Клавиша (от 1 до 0) запуска этой программы при сканировании. На ПК для некоторых клавиш нужно изменить файл игры: см. страницу мода."; }
+		if( code == "ua" ) { return "Клавіша (від 1 до 0) запуску цієї програми під час сканування. На ПК для деяких клавіш треба змінити файл гри: див. сторінку мода."; }
+		if( code == "cs" ) { return "Klávesa (1 až 0), která při skenování spustí tento program. Na PC některé klávesy vyžadují úpravu souboru hry: viz stránku modu."; }
+		if( code == "hu" ) { return "A programot szkennelés közben indító billentyű (1–0). PC-n egyes billentyűkhöz módosítani kell egy játékfájlt: lásd a mod oldalát."; }
+		if( code == "tr" ) { return "Tarama sırasında bu programı başlatan tuş (1–0). PC'de bazı tuşlar için bir oyun dosyasını değiştirmek gerekir: mod sayfasına bakın."; }
+		if( code == "ar" ) { return "المفتاح (1 إلى 0) الذي يشغّل هذا البرنامج أثناء المسح. بعض المفاتيح على الحاسوب تتطلب تعديل ملف للعبة: راجع صفحة المود."; }
+		if( code == "ja" ) { return "スキャン中にこのプログラムを起動するキー（1～0）。PCでは一部のキーにゲームファイルの変更が必要です。MODのページをご覧ください。"; }
+		if( code == "ko" ) { return "스캔 중 이 프로그램을 실행하는 키(1~0). PC에서 일부 키는 게임 파일을 수정해야 합니다. 모드 페이지를 참고하세요."; }
+		if( code == "zh-cn" ) { return "扫描时启动此程序的按键（1 至 0）。在 PC 上，部分按键需要修改游戏文件：请参阅模组页面。"; }
+		if( code == "zh-tw" ) { return "掃描時啟動此程式的按鍵（1 至 0）。在 PC 上，部分按鍵需要修改遊戲檔案：請參閱模組頁面。"; }
+		if( code == "th" ) { return "ปุ่ม (1 ถึง 0) ที่ใช้เรียกโปรแกรมนี้ขณะสแกน บน PC บางปุ่มต้องแก้ไขไฟล์เกม ดูที่หน้าม็อด"; }
+		return "Key (1 to 0) that starts this program while scanning. Some keys need a change to a game file on PC: see the mod page.";
 	}
 
 	public static function GetPadText( code : String ) : String

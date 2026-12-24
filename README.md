@@ -8,7 +8,7 @@ Tri des piratages rapides et raccourcis au clavier et à la manette dans Cyberpu
 
 - Affiche les piratages rapides dans l'ordre des emplacements de la cyberconsole, au lieu de l'ordre inversé du jeu
 - Lance directement le programme d'un emplacement pendant le scan : touches 1 à 8 au clavier, R1 et un bouton à la manette
-- Chaque raccourci se règle, ou se désactive, emplacement par emplacement
+- Chaque raccourci se règle en appuyant sur la touche ou le bouton voulu, ou se désactive, emplacement par emplacement
 - L'ordre d'origine du jeu reste disponible
 
 Tout se règle dans [Settings Hub](https://github.com/jrmbbch/Cyberpunk2077.SettingsHub).
